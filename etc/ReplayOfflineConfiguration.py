@@ -41,7 +41,7 @@ setConfigVersion(tier0Config, "replace with real version")
 # 382686 - Collisions, 43.3 pb-1, 23.9583 TB NEW
 # 386674  Cosmics ~40 minutes in Run2024I with occupancy issues
 # 398191 Collisions 13.6 TeV, 2448 bunches, Run2025
-setInjectRuns(tier0Config, [402263]) # 386925: 2024 Collisions, 390094: 2025 Cosmics, 390951: 2025 900 GeV Collisions
+setInjectRuns(tier0Config, [398191]) # 386925: 2024 Collisions, 390094: 2025 Cosmics, 390951: 2025 900 GeV Collisions
 
 # Use this function to limit the number of lumisections to process.
 #
@@ -61,8 +61,15 @@ setInjectRuns(tier0Config, [402263]) # 386925: 2024 Collisions, 390094: 2025 Cos
 
 # Settings up sites
 processingSite = "T2_CH_CERN"
-storageSite = "T0_CH_CERN_Disk"
-streamerPNN = "T0_CH_CERN_Disk"
+storageSite = "T0_CH_CERN_ECTest"   # EC test (was T0_CH_CERN_Disk)
+streamerPNN = "T0_CH_CERN_ECTest"   # EC test (was T0_CH_CERN_Disk)
+
+# EC test: read and write in /eos/cms/tier0/ec_test/ec (SITECONF/T0_CH_CERN MR !14)
+addSiteConfig(tier0Config, "T0_CH_CERN_ECTest",
+                siteLocalConfig="/cvmfs/cms.cern.ch/SITECONF/T0_CH_CERN/JobConfig/site-local-config_EC_TEST.xml",
+                overrideCatalog="T2_CH_CERN,,T0_CH_CERN,EOS_EC_TEST,XRootD",
+                siteLocalRucioConfig="/cvmfs/cms.cern.ch/SITECONF/T0_CH_CERN/storage.json",
+                )
 
 addSiteConfig(tier0Config, "T0_CH_CERN_Disk",
                 siteLocalConfig="/cvmfs/cms.cern.ch/SITECONF/T0_CH_CERN/JobConfig/site-local-config.xml",
@@ -97,7 +104,7 @@ addSiteConfig(tier0Config, "EOS_PILOT",
 
 #maxRunPreviousEra = 392206
 acquisitionEra = {
-    'default' : 'Tier0_REPLAY_2026',
+    'default' : 'Tier0_REPLAY_2026EC',
     #'maxRun' : {maxRunPreviousEra : 'Tier0_REPLAY_2025A'}
 }
 setAcquisitionEra(tier0Config, acquisitionEra)
@@ -147,7 +154,7 @@ setDQMUploadUrl(tier0Config, "https://cmsweb.cern.ch/dqm/dev")
 setPromptCalibrationConfig(tier0Config,
                            alcaHarvestTimeout=12*3600,
                            alcaHarvestCondLFNBase="/store/unmerged/tier0_harvest",
-                           alcaHarvestLumiURL="root://eoscms.cern.ch//eos/cms/tier0/store/unmerged/tier0_harvest",
+                           alcaHarvestLumiURL="root://eoscms.cern.ch//eos/cms/tier0/ec_test/ec/store/unmerged/tier0_harvest",
                            conditionUploadTimeout=18*3600,
                            dropboxHost="webcondvm.cern.ch",
                            validationMode=True)
@@ -285,9 +292,9 @@ addDataset(tier0Config, "Default",
            global_tag=promptrecoGlobalTag,
            global_tag_connect=globalTagConnect,
            dqm_sequences=['@none'],
-           #archival_node="T0_CH_CERN_MSS",
-           tape_node="T0_CH_CERN_Disk",
-           disk_node="T0_CH_CERN_Disk",
+           #archival_node=None,
+           tape_node=None,
+           disk_node=None,
            #raw_to_disk=False,
            nano_flavours=['@PHYS', '@L1'],
            blockCloseDelay=1200,
@@ -303,7 +310,7 @@ addDataset(tier0Config, "Default",
 
 addExpressConfig(tier0Config, "Express",
                  scenario=ppScenario,
-                 diskNode="T0_CH_CERN_Disk",
+                 diskNode=None,
                  data_tiers=["FEVT"],
                  write_dqm=True,
                  alca_producers=["SiStripPCLHistos", "SiStripCalZeroBias", "SiStripCalMinBias", "SiStripCalMinBiasAAG",
@@ -336,7 +343,7 @@ addExpressConfig(tier0Config, "Express",
 
 addExpressConfig(tier0Config, "ExpressCosmics",
                  scenario=cosmicsScenario,
-                 diskNode="T0_CH_CERN_Disk",
+                 diskNode=None,
                  data_tiers=["FEVT"],
                  write_dqm=True,
                  alca_producers=["SiStripPCLHistos", "SiStripCalZeroBias", "TkAlCosmics0T",
@@ -363,7 +370,7 @@ addExpressConfig(tier0Config, "ExpressCosmics",
 
 addExpressConfig(tier0Config, "HLTMonitor",
                  scenario=ppScenario,
-                 diskNode="T0_CH_CERN_Disk",
+                 diskNode=None,
                  data_tiers=["FEVTHLTALL"],
                  write_dqm=True,
                  alca_producers=["TkAlHLTTracks", "TkAlHLTTracksZMuMu", "PromptCalibProdSiPixelAliHLTHGC"],
@@ -388,7 +395,7 @@ addExpressConfig(tier0Config, "HLTMonitor",
 
 addExpressConfig(tier0Config, "CosmicHLTMonitor",
                  scenario=cosmicsScenario,
-                 diskNode="T0_CH_CERN_Disk",
+                 diskNode=None,
                  data_tiers=["FEVTHLTALL"],
                  write_dqm=True,
                  alca_producers=[],
@@ -434,7 +441,7 @@ addExpressConfig(tier0Config, "Calibration",
                  maxMemoryperCore=2000,
                  dataType="data",
                  dataset_lifetime=replayDatasetLifetime,#lifetime for container rules. Default 14 days
-                 diskNode="T0_CH_CERN_Disk")
+                 diskNode=None)
 
 addExpressConfig(tier0Config, "ExpressAlignment",
                  scenario=alcaTrackingOnlyScenario,
@@ -459,7 +466,7 @@ addExpressConfig(tier0Config, "ExpressAlignment",
                  versionOverride=expressVersionOverride,
                  maxMemoryperCore=2000,
                  dataset_lifetime=replayDatasetLifetime,#lifetime for container rules. Default 14 days
-                 diskNode="T0_CH_CERN_Disk")
+                 diskNode=None)
 
 addExpressConfig(tier0Config, "ALCALumiPixelsCountsExpress",
                  scenario=alcaLumiPixelsScenario,
@@ -484,7 +491,7 @@ addExpressConfig(tier0Config, "ALCALumiPixelsCountsExpress",
                  versionOverride=expressVersionOverride,
                  maxMemoryperCore=2000,
                  dataset_lifetime=replayDatasetLifetime,#lifetime for container rules. Default 14 days
-                 diskNode="T0_CH_CERN_Disk")
+                 diskNode=None)
 
 addExpressConfig(tier0Config, "ALCAPPSExpress",
                  scenario=alcaPPSScenario,
@@ -509,7 +516,7 @@ addExpressConfig(tier0Config, "ALCAPPSExpress",
                  sizePerEvent=1700,
                  maxMemoryperCore=2000,
                  dataset_lifetime=replayDatasetLifetime,#lifetime for container rules. Default 14 days
-                 diskNode="T0_CH_CERN_Disk",
+                 diskNode=None,
                  versionOverride=expressVersionOverride)
 
 #####################
@@ -518,7 +525,7 @@ addExpressConfig(tier0Config, "ALCAPPSExpress",
 
 addExpressConfig(tier0Config, "HIExpress",
                  scenario=hiTestppScenario,
-                 diskNode="T0_CH_CERN_Disk",
+                 diskNode=None,
                  data_tiers=["FEVT"],
                  write_dqm=True,
                  alca_producers=["SiStripPCLHistos", "SiStripCalZeroBias", "SiStripCalMinBias", "SiStripCalMinBiasAAG",
@@ -568,7 +575,7 @@ addExpressConfig(tier0Config, "HIExpressAlignment",
                  versionOverride=expressVersionOverride,
                  maxMemoryperCore=2000,
                  dataset_lifetime=replayDatasetLifetime,#lifetime for container rules. Default 14 days
-                 diskNode="T0_CH_CERN_Disk")
+                 diskNode=None)
                  
 ###################################
 ### Standard Physics PDs (2022) ###
@@ -813,8 +820,8 @@ for dataset in DATASETS:
                do_reco=True,
                write_reco=False,
                write_dqm=True,
-               tape_node="T1_US_FNAL_MSS",
-               disk_node="T1_US_FNAL_Disk",
+               tape_node=None,
+               disk_node=None,
                alca_producers=["TkAlZMuMu", "TkAlDiMuonAndVertex", "TkAlJpsiMuMu", "TkAlUpsilonMuMu"],
                dqm_sequences=["@common", "@muon", "@lumi", "@L1TMuon", "@jetmet"],
                physics_skims=["ZMu", "EXODisappTrk", "LogError", "LogErrorMonitor", "EXOCSCCluster", "EXODisappMuon"],
