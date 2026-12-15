@@ -104,7 +104,7 @@ addSiteConfig(tier0Config, "EOS_PILOT",
 
 #maxRunPreviousEra = 392206
 acquisitionEra = {
-    'default' : 'Tier0_REPLAY_2026_ECTEST',
+    'default' : 'Tier0_REPLAY_2026EC',
     #'maxRun' : {maxRunPreviousEra : 'Tier0_REPLAY_2025A'}
 }
 setAcquisitionEra(tier0Config, acquisitionEra)
